@@ -411,11 +411,19 @@ function updatePlatformTheme() {
 }
 
 updatePlatformTheme();
-function toast(text) {
-  $("toast").textContent = text;
-  $("toast").hidden = false;
+function dismissToast() {
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => ($("toast").hidden = true), 5000);
+  $("toast").hidden = true;
+}
+$("toast-dismiss").addEventListener("click", dismissToast);
+function toast(text, error = false) {
+  clearTimeout(toastTimer);
+  const message = $("toast-message");
+  message.setAttribute("role", error ? "alert" : "status");
+  $("toast-dismiss").hidden = !error;
+  $("toast").hidden = false;
+  message.textContent = text;
+  if (!error) toastTimer = setTimeout(dismissToast, 5000);
 }
 function message(text, error = false) {
   $("source-message").textContent = text;
@@ -484,7 +492,7 @@ $("sign-out").onclick = async () => {
     await refreshJobs();
     toast("You are now in a guest workspace.");
   } catch (e) {
-    toast(e.message);
+    toast(e.message, true);
   }
 };
 document.addEventListener("click", (e) => {
@@ -916,7 +924,7 @@ function bindJobs(root) {
           await api(`/api/jobs/${el.dataset.id}/${el.dataset.action}`, {});
           await refreshJobs();
         } catch (error) {
-          toast(error.message);
+          toast(error.message, true);
           el.disabled = false;
         }
       }),
@@ -984,6 +992,7 @@ async function refreshJobs() {
           changed.status === "completed"
             ? "Your media is ready to save."
             : "A download failed. Open your library for details.",
+          changed.status === "failed",
         );
     }
     $("connection-message").hidden = true;
@@ -1015,7 +1024,7 @@ $("confirm-clear").onclick = async () => {
     await refreshJobs();
     toast("Finished downloads cleared.");
   } catch (error) {
-    toast(error.message);
+    toast(error.message, true);
   } finally {
     $("confirm-clear").disabled = false;
   }
@@ -1088,6 +1097,7 @@ if (authResult) {
         failed: "Sign-in could not be completed. Please try again.",
         unconfigured: "Google sign-in has not been configured on this server.",
       }[authResult] || "Please try signing in again.",
+      true,
     );
 }
 showView(location.hash.slice(1) || "studio");
@@ -1119,7 +1129,7 @@ document.addEventListener("visibilitychange", async () => {
       await refreshSession();
       await refreshJobs();
     } catch (error) {
-      toast(error.message);
+      toast(error.message, true);
     }
   }
 });

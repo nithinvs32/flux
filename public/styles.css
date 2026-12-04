@@ -1684,6 +1684,14 @@ code {
   max-width: calc(100vw - 32px);
   width: max-content;
 }
+#toast-dismiss {
+  margin-left: 12px;
+  color: inherit;
+  text-decoration: underline;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
 .spinning svg {
   animation: spin 1s linear infinite;
 }

@@ -44,7 +44,15 @@ await page.route("**/api/jobs", (route) => {
   }
   return route.fulfill({ json: jobs });
 });
-await page.goto(process.env.FLUX_TEST_URL || "http://localhost:3000");
+const base = process.env.FLUX_TEST_URL || "http://localhost:3000";
+await page.goto(new URL("?auth=failed", base).href);
+await page
+  .getByRole("alert")
+  .filter({ hasText: "Sign-in could not be completed" })
+  .waitFor();
+await page.getByRole("button", { name: "Dismiss", exact: true }).click();
+assert.equal(await page.locator("#toast").isVisible(), false);
+await page.goto(base);
 await page
   .locator("#sidebar-name")
   .filter({ hasText: "Guest workspace" })
